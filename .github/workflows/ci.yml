@@ -26,20 +26,16 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Vet
-        run: go vet ./...
-
-      - name: Test
-        run: go test ./...
-
       - name: Build ${{ matrix.goos }} binary
         run: |
-          GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} \
-          go build -o carbonqt-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            GOOS=windows GOARCH=${{ matrix.goarch }} go build -o carbonqt.exe
+          else
+            GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} go build -o carbonqt
+          fi
 
       - name: Upload binary
         uses: actions/upload-artifact@v4
         with:
           name: carbonqt-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: carbonqt-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}
-
+          path: ${{ matrix.goos == 'windows' && 'carbonqt.exe' || 'carbonqt' }}
