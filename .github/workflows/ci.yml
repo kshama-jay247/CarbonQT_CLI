@@ -12,6 +12,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        goos: [linux, windows, darwin]
+        goarch: [amd64]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,12 +32,14 @@ jobs:
       - name: Test
         run: go test ./...
 
-      - name: Build
-        run: go build -o carbonqt
+      - name: Build ${{ matrix.goos }} binary
+        run: |
+          GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} \
+          go build -o carbonqt-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}
 
       - name: Upload binary
         uses: actions/upload-artifact@v4
         with:
-          name: carbonqt-binary
-          path: carbonqt
+          name: carbonqt-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: carbonqt-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}
 
